@@ -6,6 +6,7 @@ import connectDB from './config/mongodb.js'
 import userRouter from './routes/userRoutes.js'
 import imageRouter from './routes/imageRoutes.js'
 
+const PORT = process.env.PORT || 4000
 const app = express()
 
 app.use(express.json())
@@ -13,26 +14,10 @@ app.use(express.json())
 // Allow CORS from any origin
 app.use(cors({ origin: '*' }))
 
-// ✅ Prevent multiple DB connections in serverless
-let isConnected = false
-async function connectOnce() {
-  if (!isConnected) {
-    await connectDB()
-    isConnected = true
-  }
-}
-
-await connectOnce()
+await connectDB()
 
 app.use('/api/user', userRouter)
 app.use('/api/image', imageRouter)
+app.get('/', (req, res) => res.send("API Working fine"))
 
-app.get('/', (req, res) => {
-  res.send('API Working fine 🚀')
-})
-
-// ❌ DO NOT use app.listen() in Vercel
-// app.listen(PORT, () => console.log('Server running on port ' + PORT))
-
-// ✅ Export app for Vercel
-export default app
+app.listen(PORT, () => console.log('Server running on port ' + PORT))
